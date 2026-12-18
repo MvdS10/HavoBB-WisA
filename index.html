@@ -103,7 +103,7 @@ const BRANCH = "main";
 const OVERSLAAN = ["index.html", "404.html"];
 const OVERIG = "Overig";
 const CACHE_SLEUTEL = "lessen-v3-" + REPO; // elke jaarlaag een eigen lijst
-const CACHE_DUUR = 60 * 60 * 1000; // 1 uur
+const CACHE_DUUR = 5 * 60 * 1000; // 5 minuten
 
 document.getElementById("kop").textContent = "Welkom bij " + REPO + "!";
 document.title = "Welkom – " + REPO;
@@ -168,7 +168,8 @@ function urlVan(pad) {
 // Gebruik de <title> van de les als die er is
 async function titelVan(pad) {
   try {
-    const r = await fetch(urlVan(pad));
+    const r = await fetch(urlVan(pad), { cache: "no-cache" });
+    if (r.status === 404) return null; // les bestaat niet meer
     const html = await r.text();
     const m = html.match(/<title[^>]*>([^<]*)<\/title>/i);
     if (m && m[1].trim()) {
@@ -260,11 +261,12 @@ function toon() {
 (async function start() {
   try {
     const paden = await haalPaden();
-    lessen = await Promise.all(paden.map(async p => ({
+    const alle = await Promise.all(paden.map(async p => ({
       pad: p,
       hoofdstuk: hoofdstukVan(p),
       titel: await titelVan(p)
     })));
+    lessen = alle.filter(l => l.titel !== null); // verwijderde lessen weglaten
     toon();
   } catch (e) {
     zetMelding("De lessen konden even niet geladen worden. Probeer het over een paar minuten opnieuw.");
