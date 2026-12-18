@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wiskunde A</title>
+<title>Wiskunde</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&display=swap">
 <style>
@@ -99,8 +99,8 @@
       <div class="merkbalk" aria-hidden="true">
         <span style="background: var(--blue)"></span><span style="background: var(--purple-brand)"></span><span style="background: var(--red)"></span>
       </div>
-      <span class="vak">Wiskunde A</span>
-      <span class="meta">Havo bovenbouw</span>
+      <span class="vak" id="vak">Wiskunde</span>
+      <span class="meta" id="klas"></span>
     </div>
     <div class="mappen">
       <span class="label">Hoofdstukken</span>
@@ -125,10 +125,6 @@
 
 <script>
 // ===== Instellingen =====
-// Hoofdstuktitels (optioneel). Voorbeeld: { "H4": "Combinatoriek" }
-const HOOFDSTUK_TITELS = {
-  "H4": "Combinatoriek",
-};
 
 // Gebruiker en repository komen uit het webadres (mvds10.github.io/HavoBB-WisA/),
 // zodat dezelfde index.html in elke jaarlaag werkt.
@@ -138,8 +134,23 @@ const REPO = (OP_PAGES && location.pathname.split("/")[1]) || "HavoBB-WisA";
 const BRANCH = "main";
 const OVERSLAAN = ["index.html", "404.html"];
 const OVERIG = "Overig";
+// Per klas: vaknaam, klasomschrijving en (optioneel) hoofdstuktitels.
+// Deze index.html is in elke repository precies hetzelfde.
+const KLASSEN = {
+  "HavoBB-WisA": { vak: "Wiskunde A", klas: "Havo bovenbouw", titels: { "H4": "Combinatoriek" } },
+  "HavoBB-WisB": { vak: "Wiskunde B", klas: "Havo bovenbouw", titels: {} },
+  "1VT":         { vak: "Wiskunde",   klas: "1VT",            titels: {} },
+};
+const sleutel = Object.keys(KLASSEN).find(k => k.toLowerCase() === REPO.toLowerCase());
+const KLAS = KLASSEN[sleutel] || { vak: "Wiskunde", klas: REPO, titels: {} };
+const HOOFDSTUK_TITELS = KLAS.titels;
+
 const CACHE_SLEUTEL = "lessen-v4-" + REPO;
 const CACHE_DUUR = 5 * 60 * 1000; // 5 minuten
+
+document.getElementById("vak").textContent = KLAS.vak;
+document.getElementById("klas").textContent = KLAS.klas;
+document.title = KLAS.vak + " · " + KLAS.klas;
 
 const mappenEl = document.getElementById("mappen");
 const inhoudEl = document.getElementById("inhoud");
@@ -305,7 +316,7 @@ function toon() {
     const nummer = (gekozen.match(/^H(\d+)/i) || [])[1];
     const naam = nummer ? "Hoofdstuk " + nummer : gekozen;
     const eigenTitel = HOOFDSTUK_TITELS[gekozen];
-    kopLabel.textContent = eigenTitel ? naam : "Wiskunde A";
+    kopLabel.textContent = eigenTitel ? naam : KLAS.vak;
     kopTitel.textContent = eigenTitel || naam;
     kopTekst.textContent = (rijen.length === 1 ? "1 les" : rijen.length + " lessen") + " · kies de les van vandaag";
   }
