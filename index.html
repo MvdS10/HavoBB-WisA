@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Welkom – Lessen</title>
+<title>Welkom – HavoBB-WisA</title>
 <style>
   :root {
     --bg: #f5f7fb;
@@ -78,7 +78,7 @@
 <body>
 
 <header>
-  <h1>Welkom!</h1>
+  <h1 id="kop">Welkom!</h1>
   <p>Kies een hoofdstuk en open de les waar je mee aan de slag gaat.</p>
 </header>
 
@@ -93,13 +93,20 @@
 
 <script>
 // ===== Instellingen =====
-const GEBRUIKER = "MvdS10";
-const REPO = "Lessen";
+// Gebruiker en repository worden uit het webadres gehaald
+// (mvds10.github.io/HavoBB-WisA/ -> mvds10 + HavoBB-WisA),
+// zodat dezelfde index.html in elke jaarlaag werkt.
+const OP_PAGES = location.hostname.endsWith(".github.io");
+const GEBRUIKER = OP_PAGES ? location.hostname.split(".")[0] : "MvdS10";
+const REPO = (OP_PAGES && location.pathname.split("/")[1]) || "HavoBB-WisA";
 const BRANCH = "main";
 const OVERSLAAN = ["index.html", "404.html"];
 const OVERIG = "Overig";
-const CACHE_SLEUTEL = "lessen-v2";
+const CACHE_SLEUTEL = "lessen-v3-" + REPO; // elke jaarlaag een eigen lijst
 const CACHE_DUUR = 60 * 60 * 1000; // 1 uur
+
+document.getElementById("kop").textContent = "Welkom bij " + REPO + "!";
+document.title = "Welkom – " + REPO;
 
 const rasterEl = document.getElementById("raster");
 const meldingEl = document.getElementById("melding");
@@ -122,8 +129,9 @@ function naamUitBestand(bestand) {
 function hoofdstukVan(pad) {
   const delen = pad.split("/");
   if (delen.length > 1) return delen[0];
-  const m = delen[0].match(/^(H\s*\d+[a-z]?)(?=[\s._-]|\.html?$)/i);
-  return m ? m[1].replace(/\s+/g, "").toUpperCase() : OVERIG;
+  // Zoek "H4" als los woord ergens in de naam (dus ook in "4H H4 les 4.1B.html")
+  const m = delen[0].match(/(?:^|[\s._-])(H\d+[a-z]?)(?=[\s._-]|\.html?$)/i);
+  return m ? m[1].toUpperCase() : OVERIG;
 }
 
 function leesCache() {
@@ -163,7 +171,12 @@ async function titelVan(pad) {
     const r = await fetch(urlVan(pad));
     const html = await r.text();
     const m = html.match(/<title[^>]*>([^<]*)<\/title>/i);
-    if (m && m[1].trim()) return m[1].trim();
+    if (m && m[1].trim()) {
+      // &quot; e.d. omzetten naar gewone tekens en losse aanhalingstekens weghalen
+      const t = new DOMParser().parseFromString(m[1], "text/html").documentElement.textContent;
+      const schoon = t.trim().replace(/^["'“”]+|["'“”]+$/g, "").trim();
+      if (schoon) return schoon;
+    }
   } catch {}
   return naamUitBestand(pad.split("/").pop());
 }
