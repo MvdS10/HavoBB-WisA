@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Welkom – Lessen</title>
+<style>
+  :root {
+    --bg: #f5f7fb;
+    --card: #ffffff;
+    --tekst: #1d2433;
+    --zacht: #5b6578;
+    --accent: #2f6fde;
+    --rand: #e2e7f0;
+    --map: #f4b63f;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--tekst);
+  }
+  header {
+    background: linear-gradient(135deg, #2f6fde, #5a3fd6);
+    color: #fff;
+    padding: 44px 24px 56px;
+    text-align: center;
+  }
+  header h1 { margin: 0 0 8px; font-size: 2.2rem; }
+  header p { margin: 0; font-size: 1.1rem; opacity: .9; }
+  main { max-width: 960px; margin: -28px auto 40px; padding: 0 20px; }
+  .zoek {
+    width: 100%;
+    padding: 14px 18px;
+    font-size: 1rem;
+    border: 1px solid var(--rand);
+    border-radius: 12px;
+    background: var(--card);
+    box-shadow: 0 4px 14px rgba(0,0,0,.06);
+    margin-bottom: 18px;
+  }
+  .zoek:focus { outline: 2px solid var(--accent); }
+  .kruimel {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 1rem; margin: 4px 0 16px; min-height: 28px;
+  }
+  .kruimel a { color: var(--accent); text-decoration: none; font-weight: 600; }
+  .kruimel a:hover { text-decoration: underline; }
+  .kruimel .sep { color: var(--zacht); }
+  .raster {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 14px;
+  }
+  .tegel {
+    display: flex; align-items: center; gap: 14px;
+    background: var(--card);
+    border: 1px solid var(--rand);
+    border-radius: 12px;
+    padding: 16px 18px;
+    text-decoration: none;
+    color: var(--tekst);
+    transition: transform .12s, box-shadow .12s, border-color .12s;
+  }
+  .tegel:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+    box-shadow: 0 6px 18px rgba(47,111,222,.15);
+  }
+  .icoon { flex: 0 0 auto; width: 40px; height: 40px; }
+  .tekst strong { display: block; font-size: 1.05rem; margin-bottom: 2px; }
+  .tekst span { color: var(--zacht); font-size: .85rem; }
+  .melding { text-align: center; color: var(--zacht); padding: 30px 10px; }
+  footer { text-align: center; color: var(--zacht); font-size: .85rem; padding-bottom: 30px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Welkom!</h1>
+  <p>Kies een hoofdstuk en open de les waar je mee aan de slag gaat.</p>
+</header>
+
+<main>
+  <input class="zoek" id="zoek" type="search" placeholder="Zoek in alle lessen…" aria-label="Zoek in alle lessen">
+  <nav class="kruimel" id="kruimel"></nav>
+  <div class="raster" id="raster"></div>
+  <div class="melding" id="melding">Lessen worden geladen…</div>
+</main>
+
+<footer>Veel succes!</footer>
+
+<script>
+// ===== Instellingen =====
+const GEBRUIKER = "MvdS10";
+const REPO = "Lessen";
+const BRANCH = "main";
+const OVERSLAAN = ["index.html", "404.html"];
+const OVERIG = "Overig";
+const CACHE_SLEUTEL = "lessen-v2";
+const CACHE_DUUR = 60 * 60 * 1000; // 1 uur
+
+const rasterEl = document.getElementById("raster");
+const meldingEl = document.getElementById("melding");
+const kruimelEl = document.getElementById("kruimel");
+const zoekEl = document.getElementById("zoek");
+let lessen = []; // { pad, titel, hoofdstuk }
+
+const MAP_SVG = `<svg class="icoon" viewBox="0 0 24 24" aria-hidden="true"><path fill="#f4b63f" d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2z"/></svg>`;
+const LES_SVG = `<svg class="icoon" viewBox="0 0 24 24" aria-hidden="true"><path fill="#2f6fde" d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path fill="#a9c4f5" d="M15 2v5h5z"/><rect x="7" y="11" width="10" height="1.6" rx=".8" fill="#fff"/><rect x="7" y="14.5" width="10" height="1.6" rx=".8" fill="#fff"/><rect x="7" y="18" width="6" height="1.6" rx=".8" fill="#fff"/></svg>`;
+
+// "H4-breuken-optellen.html" -> "Breuken optellen" (zonder hoofdstukcode)
+function naamUitBestand(bestand) {
+  let t = bestand.replace(/\.html?$/i, "");
+  t = t.replace(/^H\s*\d+[a-z]?[\s._-]*/i, "");
+  t = t.replace(/[-_]+/g, " ").trim() || bestand;
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+
+// Hoofdstuk: eerst de map (H4/les.html), anders de bestandsnaam (H4-les.html)
+function hoofdstukVan(pad) {
+  const delen = pad.split("/");
+  if (delen.length > 1) return delen[0];
+  const m = delen[0].match(/^(H\s*\d+[a-z]?)(?=[\s._-]|\.html?$)/i);
+  return m ? m[1].replace(/\s+/g, "").toUpperCase() : OVERIG;
+}
+
+function leesCache() {
+  try { return JSON.parse(localStorage.getItem(CACHE_SLEUTEL)); } catch { return null; }
+}
+function schrijfCache(data) {
+  try { localStorage.setItem(CACHE_SLEUTEL, JSON.stringify({ tijd: Date.now(), data })); } catch {}
+}
+
+async function haalPaden() {
+  const cache = leesCache();
+  if (cache && Date.now() - cache.tijd < CACHE_DUUR) return cache.data;
+  try {
+    const r = await fetch(`https://api.github.com/repos/${GEBRUIKER}/${REPO}/git/trees/${BRANCH}?recursive=1`);
+    if (!r.ok) throw new Error(r.status);
+    const json = await r.json();
+    const paden = json.tree
+      .filter(i => i.type === "blob" && /\.html?$/i.test(i.path))
+      .map(i => i.path)
+      .filter(p => !OVERSLAAN.includes(p.toLowerCase()))
+      .filter(p => !p.split("/").some(d => d.startsWith("."))); // verborgen mappen overslaan
+    schrijfCache(paden);
+    return paden;
+  } catch (e) {
+    if (cache) return cache.data; // oude lijst is beter dan niets
+    throw e;
+  }
+}
+
+function urlVan(pad) {
+  return pad.split("/").map(encodeURIComponent).join("/");
+}
+
+// Gebruik de <title> van de les als die er is
+async function titelVan(pad) {
+  try {
+    const r = await fetch(urlVan(pad));
+    const html = await r.text();
+    const m = html.match(/<title[^>]*>([^<]*)<\/title>/i);
+    if (m && m[1].trim()) return m[1].trim();
+  } catch {}
+  return naamUitBestand(pad.split("/").pop());
+}
+
+const sorteer = (a, b) => a.localeCompare(b, "nl", { numeric: true, sensitivity: "base" });
+
+function maakTegel(href, svg, titel, sub) {
+  const a = document.createElement("a");
+  a.className = "tegel";
+  a.href = href;
+  a.innerHTML = svg;
+  const t = document.createElement("div");
+  t.className = "tekst";
+  const s = document.createElement("strong");
+  s.textContent = titel;
+  const sp = document.createElement("span");
+  sp.textContent = sub;
+  t.append(s, sp);
+  a.appendChild(t);
+  return a;
+}
+
+function zetMelding(tekst) {
+  meldingEl.textContent = tekst;
+  meldingEl.style.display = tekst ? "block" : "none";
+}
+
+function toon() {
+  rasterEl.innerHTML = "";
+  kruimelEl.innerHTML = "";
+  const q = zoekEl.value.toLowerCase().trim();
+  const gekozen = decodeURIComponent(location.hash.slice(1));
+
+  // Zoeken: door alle lessen heen
+  if (q) {
+    kruimelEl.textContent = "Zoekresultaten";
+    const gevonden = lessen.filter(l =>
+      l.titel.toLowerCase().includes(q) || l.hoofdstuk.toLowerCase().includes(q));
+    gevonden.forEach(l => rasterEl.appendChild(
+      maakTegel(urlVan(l.pad), LES_SVG, l.titel, l.hoofdstuk)));
+    zetMelding(gevonden.length ? "" : "Geen les gevonden met deze zoekterm.");
+    return;
+  }
+
+  const hoofdstukken = [...new Set(lessen.map(l => l.hoofdstuk))].sort((a, b) => {
+    if (a === OVERIG) return 1;
+    if (b === OVERIG) return -1;
+    return sorteer(a, b);
+  });
+
+  // Binnen een hoofdstuk
+  if (gekozen && hoofdstukken.includes(gekozen)) {
+    const terug = document.createElement("a");
+    terug.href = "#";
+    terug.textContent = "← Alle hoofdstukken";
+    const sep = document.createElement("span");
+    sep.className = "sep";
+    sep.textContent = "/";
+    const naam = document.createElement("span");
+    naam.textContent = gekozen;
+    kruimelEl.append(terug, sep, naam);
+
+    const inHoofdstuk = lessen.filter(l => l.hoofdstuk === gekozen)
+      .sort((a, b) => sorteer(a.pad, b.pad));
+    inHoofdstuk.forEach(l => rasterEl.appendChild(
+      maakTegel(urlVan(l.pad), LES_SVG, l.titel, "Open les →")));
+    zetMelding("");
+    return;
+  }
+
+  // Overzicht van hoofdstukken
+  kruimelEl.textContent = "Hoofdstukken";
+  hoofdstukken.forEach(h => {
+    const n = lessen.filter(l => l.hoofdstuk === h).length;
+    rasterEl.appendChild(maakTegel("#" + encodeURIComponent(h), MAP_SVG, h,
+      n === 1 ? "1 les" : n + " lessen"));
+  });
+  zetMelding(hoofdstukken.length ? "" : "Er staan nog geen lessen klaar.");
+}
+
+(async function start() {
+  try {
+    const paden = await haalPaden();
+    lessen = await Promise.all(paden.map(async p => ({
+      pad: p,
+      hoofdstuk: hoofdstukVan(p),
+      titel: await titelVan(p)
+    })));
+    toon();
+  } catch (e) {
+    zetMelding("De lessen konden even niet geladen worden. Probeer het over een paar minuten opnieuw.");
+  }
+})();
+
+zoekEl.addEventListener("input", toon);
+window.addEventListener("hashchange", () => { zoekEl.value = ""; toon(); window.scrollTo(0, 0); });
+</script>
+</body>
+</html>
