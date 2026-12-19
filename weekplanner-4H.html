@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="Wijzerplanner">
+<title>Weekplanner · Wiskunde A · 4 HAVO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&display=swap">
+<style>
+:root { --navy: #111152; --blue: #3D3F92; --purple: #7D2078; --purple-brand: #9D3F96; --red: #C92620;
+  --ink: #222044; --muted: #62627F; --canvas: #F7F7FB; --surface: #FFFFFF; --border: #DDDEEE;
+  --lilac-light: #F0EFF9; --pink-light: #F6E5F2; --peach-light: #FBEDE7; --nu: #FFF8D9;
+  --math: Cambria, Georgia, "Times New Roman", serif; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: var(--canvas); color: var(--ink); font-family: Figtree, "Avenir Next", "Segoe UI", Arial, sans-serif; }
+a { color: var(--blue); }
+.label { font-size: 13px; font-weight: 800; letter-spacing: 3px; text-transform: uppercase; color: var(--purple); }
+main { max-width: 1120px; margin: 0 auto; padding: 32px 32px 64px; display: flex; flex-direction: column; gap: 24px; }
+.terug { align-self: flex-start; font-size: 16px; font-weight: 700; text-decoration: none; }
+.terug:hover { text-decoration: underline; }
+.kop { background: linear-gradient(135deg, var(--lilac-light) 0%, var(--pink-light) 55%, var(--peach-light) 100%);
+  border: 1px solid var(--border); border-radius: 28px; padding: 32px 40px;
+  display: flex; flex-wrap: wrap; gap: 24px 40px; align-items: flex-end; justify-content: space-between; }
+.kop .tekst { display: flex; flex-direction: column; gap: 10px; }
+.merkbalk { display: flex; gap: 4px; }
+.merkbalk span { width: 28px; height: 6px; border-radius: 3px; }
+.kop h1 { margin: 0; font-size: 44px; line-height: 1.1; font-weight: 800; letter-spacing: -1px; color: var(--navy); }
+.kop p { margin: 0; font-size: 18px; }
+.toetsen { display: flex; flex-direction: column; gap: 10px; min-width: 280px; }
+.toets { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 16px 20px; display: flex; gap: 16px; align-items: center; }
+.toets .vorm { flex: 0 0 auto; width: 52px; height: 52px; border-radius: 14px; background: var(--navy); color: #fff;
+  display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 17px; }
+.toets .wat { font-weight: 800; color: var(--navy); font-size: 17px; }
+.toets .wanneer { font-size: 15px; color: var(--muted); }
+.toets .nog { font-size: 15px; font-weight: 700; color: var(--purple); }
+.planner { background: var(--surface); border: 1px solid var(--border); border-radius: 28px; overflow: hidden; }
+table { width: 100%; border-collapse: collapse; }
+thead th { background: var(--navy); color: #fff; text-align: left; font-size: 13px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; padding: 14px 16px; }
+td { padding: 16px; vertical-align: top; border-top: 1px solid var(--border); font-size: 16px; }
+tr.weekstart td { border-top: 2px solid #C9CAE3; }
+td.wk { font-weight: 800; color: var(--navy); width: 56px; }
+td.dag { font-weight: 700; width: 56px; }
+td.datum { color: var(--muted); width: 72px; font-variant-numeric: tabular-nums; }
+td.onderwerp { width: 44%; }
+.les-titel { font-size: 18px; font-weight: 700; color: var(--navy); }
+.les-titel .par { font-family: var(--math); font-weight: 700; }
+.ikkan { margin-top: 4px; font-size: 15px; color: var(--muted); }
+.ikkan b { color: var(--purple); font-weight: 700; }
+.open { display: inline-flex; align-items: center; gap: 6px; margin: 10px 6px 0 0; padding: 8px 14px; border-radius: 999px;
+  background: var(--blue); color: #fff; font-weight: 700; font-size: 15px; text-decoration: none; }
+.open:hover { background: var(--navy); }
+.open:focus-visible { outline: 3px solid var(--purple); outline-offset: 2px; }
+td.vragen { line-height: 1.6; }
+td.vragen b { color: var(--navy); }
+td.opm { color: var(--muted); font-size: 15px; }
+tr.vakantie td { background: var(--lilac-light); color: var(--navy); font-weight: 700; text-align: center; padding: 14px 16px; }
+tr.toetsdag td { background: var(--peach-light); }
+tr.toetsdag .les-titel { color: var(--red); }
+tr.voorbij td { opacity: .55; }
+tr.nu td { background: var(--nu); }
+tr.nu td:first-child { box-shadow: inset 6px 0 0 var(--purple); }
+.badge { display: inline-block; margin-bottom: 6px; padding: 3px 10px; border-radius: 999px; background: var(--purple);
+  color: #fff; font-size: 12px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; }
+.voet { font-size: 14px; color: var(--muted); padding: 0 8px; }
+tr.weekkop { display: none; }
+@media (max-width: 760px) {
+  main { padding: 16px 12px 48px; gap: 16px; }
+  .kop { padding: 24px 20px; border-radius: 22px; }
+  .kop h1 { font-size: 32px; }
+  .toetsen { min-width: 0; width: 100%; }
+  .planner { background: transparent; border: 0; border-radius: 0; overflow: visible; }
+  thead { display: none; }
+  table, tbody, tr, td { display: block; width: auto !important; }
+  tr { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; margin-bottom: 10px; padding: 14px 16px;
+    display: grid; grid-template-columns: auto auto 1fr; gap: 2px 10px; }
+  td { border: 0 !important; padding: 0; }
+  td.wk, td.onderwerp:empty, td.vragen:empty, td.opm:empty { display: none; }
+  td.dag, td.datum { font-size: 15px; }
+  td.onderwerp, td.vragen, td.opm { grid-column: 1 / -1; }
+  td.onderwerp { margin-top: 6px; }
+  td.vragen { margin-top: 8px; }
+  td.vragen::before { content: attr(data-kop) " "; font-weight: 700; color: var(--muted); }
+  td.opm { margin-top: 6px; }
+  tr.vakantie { display: block; text-align: center; background: var(--lilac-light); }
+  tr.vakantie td { background: transparent; padding: 0; }
+  tr.toetsdag { background: var(--peach-light); }
+  tr.nu { background: var(--nu); border: 2px solid var(--purple); }
+  tr.nu td, tr.toetsdag td { background: transparent; }
+  tr.nu td:first-child { box-shadow: none; }
+  tr.weekkop { background: transparent; border: 0; padding: 10px 4px 2px; margin: 0; display: block; }
+  tr.weekkop td { font-weight: 800; color: var(--purple); font-size: 13px; letter-spacing: 2px; text-transform: uppercase; }
+}
+@media print { body { background: #fff; } .terug, .open, .badge { display: none; } tr.nu td { background: none; } tr.voorbij td { opacity: 1; } }
+</style>
+</head>
+<body>
+<main>
+  <a class="terug" id="terug" href="./"></a>
+  <section class="kop">
+    <div class="tekst">
+      <div class="merkbalk" aria-hidden="true"><span style="background: var(--blue)"></span><span style="background: var(--purple-brand)"></span><span style="background: var(--red)"></span></div>
+      <span class="label" id="label"></span>
+      <h1 id="titel"></h1>
+      <p id="sub"></p>
+    </div>
+    <div class="toetsen" id="toetsen" aria-label="Toetsen"></div>
+  </section>
+  <div class="planner">
+    <table>
+      <thead><tr id="koppen"></tr></thead>
+      <tbody id="rijen"></tbody>
+    </table>
+  </div>
+  <p class="voet" id="voet"></p>
+</main>
+<script>
+const PLANNER = {"taal":"nl","titel":"Wiskunde A · 4 HAVO","sub":"2026–2027","teksten":{"weekplanner":"Weekplanner","alleLessen":"← Alle lessen","openLes":"Open les","vandaag":"Vandaag","volgende":"Volgende les","nu":"Nu","nog1":"Nog 1 les tot de toets","nogN":"Nog {n} lessen tot de toets","telt":"telt","opgaven":"Opgaven:","week":"Week","geenLinks":"De links naar de lessen konden even niet geladen worden. Ga via ‘Alle lessen’ naar je les.","toetsen":"Toetsen","ikKan":"Ik kan:","koppen":["Wk","Dag","Datum","Lesonderwerp","Check-je-begrip-vragen","Opmerking"],"dagen":["Zo","Ma","Di","Wo","Do","Vr","Za"],"maanden":["januari","februari","maart","april","mei","juni","juli","augustus","september","oktober","november","december"]},"toetsen":[{"leerstof":"H3","wanneer":"Vrijdag 11 december 2026 · week 50","vorm":"ST","telt":"1×","van":"2026-12-11","tot":"2026-12-11"},{"leerstof":"H4 Combinatoriek, §4.1 t/m §4.3","wanneer":"Donderdag 21 januari 2027 · week 3","vorm":"ST","telt":"1×","van":"2027-01-21","tot":"2027-01-21"}],"rijen":[{"soort":"formatief","datum":"2026-11-12","les":"Formatieve les"},{"soort":"vrij","datum":"2026-11-13"},{"soort":"vrij","datum":"2026-11-16"},{"soort":"vrij","datum":"2026-11-19"},{"soort":"vrij","datum":"2026-11-20"},{"soort":"vrij","datum":"2026-11-23"},{"soort":"vrij","datum":"2026-11-26"},{"soort":"vrij","datum":"2026-11-27"},{"soort":"vrij","datum":"2026-11-30"},{"soort":"vrij","datum":"2026-12-03"},{"soort":"vrij","datum":"2026-12-04"},{"soort":"vrij","datum":"2026-12-07"},{"soort":"herhaling","datum":"2026-12-10","les":"Herhaling"},{"soort":"toets","datum":"2026-12-11","les":"Toets H3"},{"soort":"les","datum":"2026-12-14","les":"§4.1A Productregel en somregel","ikkan":["aantal mogelijkheden tellen door gevallen te onderscheiden en op te tellen"],"kern":["4","5","A6"],"extra":["2","A7","A8"],"opm":"Verkort lesrooster"},{"soort":"les","datum":"2026-12-17","les":"§4.1B Met en zonder herhaling","ikkan":["aantal mogelijkheden berekenen met de productregel"],"kern":["11","A14","A15"],"extra":["O9","A13"],"opm":"Verkort lesrooster"},{"soort":"geen","datum":"2026-12-18","opm":"Kerstochtend"},{"soort":"vakantie","van":"2026-12-19","tot":"2027-01-03","tekst":"Kerstvakantie: 19 december t/m 3 januari"},{"soort":"les","datum":"2027-01-04","les":"§4.2A Permutaties","ikkan":["permutaties en rangschikkingen tellen"],"kern":["17","A19"],"extra":["A18"]},{"soort":"les","datum":"2027-01-07","les":"§4.2B Combinaties","ikkan":["combinaties tellen met binomiaalcoëfficiënten"],"kern":["22","A24","A25"],"extra":["O21","C4c"]},{"soort":"les","datum":"2027-01-08","les":"§4.2C Permutaties en combinaties combineren","ikkan":["aantal mogelijkheden tellen door gevallen te onderscheiden en op te tellen"],"kern":["28","A29"],"extra":["A30","31"]},{"soort":"les","datum":"2027-01-11","les":"§4.3A Rijtjes en kortste routes","ikkan":["telproblemen vertalen naar rijtjes van twee soorten en het aantal rijtjes berekenen"],"kern":["35","37","A38","39"],"extra":["36","A40"]},{"soort":"geen","datum":"2027-01-14","opm":"Studiedag 2-lesvrij"},{"soort":"les","datum":"2027-01-15","les":"§4.3B Telproblemen structureren","ikkan":["aantal mogelijkheden tellen door gevallen te onderscheiden en op te tellen"],"kern":["43","A44","A46"],"extra":["A45"]},{"soort":"herhaling","datum":"2027-01-18","les":"Herhaling","kern":["kennistest 1","4","6","7","gemengd 4"],"extra":["kennistest 2","5","gemengd 1","7d-f","11a-c"]},{"soort":"toets","datum":"2027-01-21","les":"Toets H4","opm":"Toets §4.1 t/m §4.3"}]};
+
+"use strict";
+const P = PLANNER, T = P.teksten;
+const OP_PAGES = location.hostname.endsWith(".github.io");
+const vraag = new URLSearchParams(location.search);
+const proefSite = (vraag.get("site") || "").match(/^([\w-]+)\/([\w.-]+)$/);   // alleen om buiten de site te bekijken: ?site=MvdS10/HavoBB-WisA
+const GEBRUIKER = OP_PAGES ? location.hostname.split(".")[0] : proefSite ? proefSite[1] : "";
+const REPO = OP_PAGES ? location.pathname.split("/")[1] : proefSite ? proefSite[2] : "";
+const SITE = OP_PAGES ? "./" : GEBRUIKER ? "https://" + GEBRUIKER.toLowerCase() + ".github.io/" + REPO + "/" : "";
+const CACHE_SLEUTEL = "weekplanner-lessen-v1-" + REPO, CACHE_DUUR = 5 * 60 * 1000;
+const proefDatum = vraag.get("datum");
+const p2 = (n) => String(n).padStart(2, "0");
+const isoVan = (d) => d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate());
+const VANDAAG = proefDatum && /^\d{4}-\d{2}-\d{2}$/.test(proefDatum) ? proefDatum : isoVan(new Date());
+const alsDatum = (iso) => { const [j, m, d] = iso.split("-").map(Number); return new Date(j, m - 1, d); };
+function weekVan(d) {
+  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())), dag = t.getUTCDay() || 7;
+  t.setUTCDate(t.getUTCDate() + 4 - dag);
+  return Math.ceil(((t - new Date(Date.UTC(t.getUTCFullYear(), 0, 1))) / 86400000 + 1) / 7);
+}
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const kort = (iso) => { const d = alsDatum(iso); return d.getDate() + " " + T.maanden[d.getMonth()].slice(0, 3); };
+
+document.documentElement.lang = P.taal;
+document.title = T.weekplanner + " · " + P.titel;
+document.getElementById("titel").textContent = P.titel;
+document.getElementById("sub").textContent = P.sub;
+document.getElementById("label").textContent = T.weekplanner;
+const terug = document.getElementById("terug");
+if (SITE) { terug.href = SITE; terug.textContent = T.alleLessen; } else terug.remove();
+document.getElementById("koppen").innerHTML = T.koppen.map((k) => "<th>" + esc(k) + "</th>").join("");
+
+// De toetsen die nog komen (anders de laatste), met het aantal lessen tot de toets.
+const lessenTot = (iso) => P.rijen.filter((r) => r.datum && r.les && r.soort !== "toets" && r.datum >= VANDAAG && r.datum < iso).length;
+let komend = P.toetsen.filter((t) => t.tot >= VANDAAG);
+if (!komend.length) komend = P.toetsen.slice(-1);
+document.getElementById("toetsen").innerHTML = komend.slice(0, 3).map((t) => {
+  let nog = "";
+  if (t.van > VANDAAG) { const n = lessenTot(t.van); nog = '<div class="nog">' + esc((n === 1 ? T.nog1 : T.nogN).replace("{n}", n)) + "</div>"; }
+  else if (t.van <= VANDAAG && VANDAAG <= t.tot) nog = '<div class="nog">' + esc(T.vandaag) + "</div>";
+  return '<div class="toets"><div class="vorm">' + esc(t.vorm) + '</div><div><div class="wat">' + esc(t.leerstof) + '</div><div class="wanneer">' +
+    esc(t.wanneer) + (t.telt ? " · " + esc(T.telt) + " " + esc(t.telt) : "") + "</div>" + nog + "</div></div>";
+}).join("");
+
+// "Nu": de vakantie waar we in zitten, of de eerste dag vanaf vandaag met een les of een toets.
+const nuIndex = P.rijen.findIndex((r) => r.soort === "vakantie" ? (r.van <= VANDAAG && VANDAAG <= r.tot) : (r.datum >= VANDAAG && (r.les || r.datum === VANDAAG)));
+
+/** "§4.1A Productregel" -> ["4.1A"]; "§4.1A+B ..." -> ["4.1A", "4.1B"]; geen paragraaf -> []. */
+function paragrafenVan(les) {
+  const m = (les || "").match(/^§(\d+\.\d+)([A-Z](?:\+[A-Z])*)?/);
+  if (!m) return [];
+  return m[2] ? m[2].split("+").map((l) => m[1] + l) : [m[1]];
+}
+
+function teken(links) {
+  const uit = [];
+  let vorige = null;
+  P.rijen.forEach((r, i) => {
+    const kl = i === nuIndex ? ["nu"] : [];
+    if (r.soort === "vakantie") {
+      vorige = null;
+      uit.push('<tr class="vakantie ' + kl.join(" ") + '" id="rij-' + i + '"><td colspan="6">' + (i === nuIndex ? '<span class="badge">' + esc(T.nu) + "</span><br>" : "") + esc(r.tekst) + "</td></tr>");
+      return;
+    }
+    const d = alsDatum(r.datum), wk = weekVan(d), nieuw = wk !== vorige;
+    vorige = wk;
+    if (nieuw) { kl.push("weekstart"); uit.push('<tr class="weekkop"><td>' + esc(T.week) + " " + wk + "</td></tr>"); }
+    if ((r.tot || r.datum) < VANDAAG) kl.push("voorbij");
+    if (r.soort === "toets") kl.push("toetsdag");
+    let ow = "";
+    if (i === nuIndex) ow += '<span class="badge">' + esc(r.datum === VANDAAG ? T.vandaag : T.volgende) + "</span><br>";
+    if (r.les) {
+      ow += '<div class="les-titel">' + esc(r.les).replace(/^(§[\d.]+[A-Z+]*)/, '<span class="par">$1</span>') + "</div>";
+      for (const doel of r.ikkan || []) ow += '<div class="ikkan"><b>' + esc(T.ikKan) + "</b> " + esc(doel) + "</div>";
+      if (r.soort !== "toets") for (const p of paragrafenVan(r.les)) if (links[p]) ow += '<a class="open" href="' + esc(SITE + links[p]) + '">' + esc(T.openLes) + " " + esc(p) + " →</a>";
+    }
+    const vragen = (r.kern || []).map((v) => "<b>" + esc(v) + "</b>").concat((r.extra || []).map(esc)).join(", ");
+    uit.push('<tr class="' + kl.join(" ") + '" id="rij-' + i + '"><td class="wk">' + (nieuw ? wk : "") + '</td><td class="dag">' + esc(T.dagen[d.getDay()]) +
+      '</td><td class="datum">' + esc(kort(r.datum)) + (r.tot ? " – " + esc(kort(r.tot)) : "") + '</td><td class="onderwerp">' + ow +
+      '</td><td class="vragen" data-kop="' + esc(T.opgaven) + '">' + vragen + '</td><td class="opm">' + esc(r.opm || "") + "</td></tr>");
+  });
+  document.getElementById("rijen").innerHTML = uit.join("");
+}
+
+// De lessen op de site: dezelfde bron als de startpagina (de bestandsnamen in de repository).
+function linksUit(paden) {
+  const links = {};
+  for (const pad of paden) {
+    const m = pad.split("/").pop().match(/^H(\d+\.\d+[A-Z]?)-/i);
+    if (m && !links[m[1].toUpperCase()]) links[m[1].toUpperCase()] = pad;
+  }
+  return links;
+}
+async function haalLessen() {
+  try { const c = JSON.parse(localStorage.getItem(CACHE_SLEUTEL) || "null"); if (c && Date.now() - c.tijd < CACHE_DUUR) return c.paden; } catch (e) {}
+  const r = await fetch("https://api.github.com/repos/" + GEBRUIKER + "/" + REPO + "/git/trees/main?recursive=1");
+  if (!r.ok) throw new Error("GitHub " + r.status);
+  const paden = (await r.json()).tree.filter((t) => t.type === "blob" && /\.html?$/i.test(t.path)).map((t) => t.path);
+  try { localStorage.setItem(CACHE_SLEUTEL, JSON.stringify({ tijd: Date.now(), paden })); } catch (e) {}
+  return paden;
+}
+// Altijd naar vandaag, ook na herladen (anders zet de browser de oude plek terug), en nog eens als het lettertype er is.
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+function naarNu() { const nu = document.getElementById("rij-" + nuIndex); if (nu && !location.hash) nu.scrollIntoView({ block: "center" }); }
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(naarNu);
+
+teken({});
+if (GEBRUIKER) haalLessen().then((paden) => teken(linksUit(paden)))
+  .catch(() => { document.getElementById("voet").textContent = T.geenLinks; }).finally(naarNu);
+else naarNu();
+</script>
+</body>
+</html>
